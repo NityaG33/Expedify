@@ -1,0 +1,31 @@
+<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
+  <div class="container-fluid">
+    <!-- <img src="/images/Blue Air Travel Agency Travel (2).png" alt="Expedify"> -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+      <div class="navbar-nav">
+        <a class="nav-link" id="expedify-title" href="/listings"><b><img src="/images/Expedify logo.png" alt="Expedify" class="navbar-logo">Expedify</b></a>
+      </div>
+
+      <div class="navbar-nav ms-auto">
+        <form class="d-flex me-3" role="search" id="search-bar">
+          <input id="searchInput" class="form-control me-2" type="search" placeholder="Search destinations" aria-label="Search"/>
+          <button class="btn btn-outline-success d-flex align-items-center" type="submit">
+            <i class="fa-solid fa-magnifying-glass me-2"></i>
+            <p class="mb-1">Search</p>
+          </button>
+        </form>
+        <a class="nav-link" href="/listings/new"><b>List your property</b></a>
+        <% if(!currentUser){ %> 
+          <a class="nav-link" href="/signup"><b>Sign in</b></a>
+          <a class="nav-link" href="/login"><b>Login</b></a>
+        <% } else if(currentUser) { %>
+          <a class="nav-link" href="/bookings/my"><b>My Trips</b></a>
+          <a class="nav-link" href="/logout"><b>Logout</b></a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</nav>

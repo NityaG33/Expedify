@@ -1,0 +1,115 @@
+<% layout('layouts/boilerplate') %>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<div class="container py-5">
+
+    <h1 class="mb-4">Checkout</h1>
+
+    <div class="card p-4 shadow">
+        <h3><%= listing.title %></h3>
+        <hr>
+
+        <p>Check-In:<strong><%= checkInDate %></strong></p>
+
+        <p>Check-Out:<strong><%= checkOutDate %></strong></p>
+
+        <p>Nights:<strong><%= numberOfNights %></strong></p>
+
+        <p>₹<%= listing.price.toLocaleString('en-IN') %> × <%= numberOfNights %> nights</p>
+
+        <h4>Total: ₹<%= totalPrice.toLocaleString('en-IN') %></h4>
+
+        <button id="payBtn" class="btn btn-success">Pay Now</button>
+        <input
+        type="hidden"
+        id="listingId"
+        value="<%= listing._id %>">
+
+        <input
+        type="hidden"
+        id="checkInDate"
+        value="<%= checkInDate %>">
+
+        <input
+        type="hidden"
+        id="checkOutDate"
+        value="<%= checkOutDate %>">
+
+        <input
+        type="hidden"
+        id="totalPrice"
+        value="<%= totalPrice %>">
+    </div>
+</div>
+
+<script>
+
+    const payBtn = document.getElementById("payBtn");
+    payBtn.addEventListener("click", async ()=>{
+
+        const amount = document.getElementById("totalPrice").value;
+        const response = await fetch("/payments/create-order",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":
+                "application/json"
+            },
+            body:JSON.stringify({
+                amount
+            })
+        });
+
+        if(!response.ok){
+            alert("Unable to create payment order");
+            return;
+        }
+
+        const order = await response.json();
+        const options = {
+
+            key: "<%= razorpayKeyId %>",
+            amount: order.amount,
+            currency: order.currency,
+            name: "Expedify",
+            description: "Trip Booking",
+            order_id: order.id,
+
+            handler: async function(response){
+
+                const listingId = document.getElementById("listingId").value;
+                const checkInDate = document.getElementById("checkInDate").value;
+                const checkOutDate =document.getElementById("checkOutDate").value;
+
+                const verifyResponse = await fetch("/payments/verify",
+                    {
+                        method:"POST",
+                        headers:{
+                            "Content-Type":
+                            "application/json"
+                        },
+                        body:JSON.stringify({
+                            ...response,
+                            listingId,
+                            checkInDate,
+                            checkOutDate
+                        })
+                    }
+                );
+
+                const data = await verifyResponse.json();
+                if(data.success){
+                    window.location.href = "/bookings/my";
+                }
+                else{
+                    alert(data.message);
+                }
+            }
+
+        };
+
+        const razorpay = new Razorpay(options);
+        razorpay.open();
+    });
+
+</script>

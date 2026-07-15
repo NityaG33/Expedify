@@ -1,0 +1,33 @@
+<% layout('layouts/boilerplate') %>
+<body></body>
+    <h2 class="mt-3 mb-4">Explore a world of travel with Expedify</h2>
+    <!-- <form method="GET" action="/listings/new">
+        <button>Create New Listing</button>
+    </form> -->
+    <div id="filters">
+        <div class="filter">
+            <i class="fa-solid fa-fire"></i>
+            <p>Trending Searches</p>
+        </div>
+    </div>
+    <div id="listingsContainer" class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+        <% for(let listing of allListings) { %>
+            <a href="/listings/<%= listing.id %>" class="listing-link">
+                <div class="card listing-card">
+                    <img src="<%= listing.image.url %>" class="card-img-top" alt="..." style="height: 20rem;" />
+                    <div class="card-img-overlay"></div>
+                    <div class="card-body">
+                        <h5 class="card-title"><%= listing.title %></h5>
+                        <p class="card-location"><%= listing.location %></p>
+                        <div class="card-price-section">
+                            <span class="card-price">&#8377;<%= listing.price.toLocaleString("en-IN") %></span>
+                            <span class="card-per-night">avg per night</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        <% } %>
+    </div>
+</body>
+
+<script src="/js/search.js"></script>

@@ -1,0 +1,310 @@
+<% layout('layouts/boilerplate') %>
+<div class="container listing-detail-page py-5">
+    <div class="detail-title-bar mb-5">
+        <div>
+            <p class="detail-label">Premium stay</p>
+            <h1 class="detail-title"><%= listing.title %></h1>
+            <p class="detail-subtitle"><i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %></p>
+            <p class="detail-owner"><i class="fa-solid fa-user"></i> Hosted by <strong><%= listing.owner.username %></strong></p>
+        </div>
+        <div class="detail-price-box text-md-end">
+            <span class="detail-price">&#8377;<%= listing.price.toLocaleString("en-IN") %></span>
+            <span class="detail-price-note">Average per night</span>
+        </div>
+    </div>
+
+    <div class="row gx-4 gy-4">
+        <div class="col-lg-7">
+            <div class="card detail-main-card shadow-sm rounded-4 overflow-hidden">
+                <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
+                <div class="card-body p-4">
+                    <h2 class="detail-section-title">About this stay</h2>
+                    <p class="detail-description"><%= listing.description %></p>
+                    <div class="detail-facts row row-cols-1 row-cols-md-2 g-3 mt-4">
+                        <div class="detail-fact col"><i class="fa-solid fa-map-pin"></i> <span><strong>Location</strong>: <%= listing.location %></span></div>
+                        <div class="detail-fact col"><i class="fa-solid fa-globe"></i> <span><strong>Country</strong>: <%= listing.country %></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card detail-sidebar-card shadow-sm rounded-4 p-4">
+                <h2 class="detail-section-title mb-3">Reservation details</h2>
+                <p class="text-muted mb-4">Enjoy a premium hosted stay with curated amenities and local support.</p>
+                <div class="d-grid gap-3">
+                    <% if(currentUser && currentUser._id.equals(listing.owner._id)) { %>
+                    <a href="/listings/<%= listing._id %>/edit" class="btn submit-btn w-100">Edit Listing</a>
+                    <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+                        <button class="btn w-100" type="submit">Delete Listing</button>
+                    </form>
+                    <% } else if(currentUser) { %>
+                    <form id="bookingForm" method="GET" action="/listings/<%= listing._id %>/checkout">
+                        <div class="mb-3">
+                            <label for="checkInDate" class="form-label">Check-in Date</label>
+                            <input class="form-control" id="checkInDate" name="checkInDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="checkOutDate" class="form-label">Check-out Date</label>
+                            <input class="form-control" id="checkOutDate" name="checkOutDate" required>
+                        </div>
+                        <div class="booking-summary mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>&#8377;<%= listing.price.toLocaleString("en-IN") %> × <span id="numberOfNights">0</span> nights</span>
+                                <span id="subtotal">&#8377;0</span>
+                            </div>
+                            <div class="d-flex justify-content-between border-top pt-2 fw-bold">
+                                <span>Total</span>
+                                <span id="totalPrice">&#8377;0</span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn submit-btn w-100">Proceed to Checkout</button>
+                    </form>
+                    <div class="mt-3">
+                        <h6>Unavailable Dates</h6>
+
+                        <ul>
+                        <% bookedDates.forEach(booking => { %>
+                            <li>
+                                <%= booking.checkInDate.toDateString() %>
+                                -
+                                <%= booking.checkOutDate.toDateString() %>
+                            </li>
+                        <% }) %>
+                        </ul>
+                    </div>
+                    <% } else { %>
+                    <div class="text-center py-3">
+                        <p class="mb-3">Sign in to book this listing</p>
+                        <a href="/login" class="btn submit-btn w-100 mb-2">Login</a>
+                        <a href="/signup" class="btn btn-outline-primary w-100">Sign Up</a>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="card review-form-card rounded-4 shadow-sm p-4 mt-4">
+                <% if(currentUser) { %>
+                <h3 class="detail-section-title">Leave a review</h3>
+                <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
+                    <div class="mb-3">
+                        <label for="rating" class="form-label">Your Rating</label>
+                        <fieldset class="starability-coinFlip">
+                            <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
+                            <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                            <label for="first-rate1" title="Terrible">1 star</label>
+                            <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                            <label for="first-rate2" title="Not good">2 stars</label>
+                            <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                            <label for="first-rate3" title="Average">3 stars</label>
+                            <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                            <label for="first-rate4" title="Very good">4 stars</label>
+                            <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                            <label for="first-rate5" title="Amazing">5 stars</label>
+                        </fieldset>
+                    </div>
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Your Comment</label>
+                        <textarea class="form-control" id="comment" cols="25" rows="4" name="review[comment]" required></textarea>
+                        <div class="invalid-feedback">Please enter a comment.</div>
+                    </div>
+                    <button class="btn btn-outline-primary mt-3 w-100">Submit Review</button>
+                </form>
+                <% } else { %>
+                <div class="text-center py-4">
+                    <p class="mb-2">Log in to leave a review.</p>
+                    <a href="/login" class="btn btn-outline-primary">Login</a>
+                </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div class="row gx-4 gy-4 mt-4">
+        <div class="col-12">
+            <div class="card reviews-section shadow-sm rounded-4 p-4">
+                <h3 class="detail-section-title">Guest Reviews</h3>
+                <% if(listing.reviews.length > 0) { %>
+                <div class="row row-cols-1 row-cols-md-2 g-4">
+                    <% for(let review of listing.reviews) { %>
+                    <div class="col">
+                        <div class="card review-card rounded-4 h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="card-title mb-0"><%= review.author.username %></h5>
+                                    <span class="review-rating"><%= review.rating %> ★</span>
+                                </div>
+                                <p class="card-text text-muted"><%= review.comment %></p>
+                            </div>
+                            <div class="card-footer bg-transparent border-0">
+                                <form action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST">
+                                    <button class="btn btn-sm w-100" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+                </div>
+                <% } else { %>
+                <p class="text-muted mb-0">No reviews yet. Be the first to share your experience.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div class="row gx-4 gy-4 mt-4">
+        <div class="col-12">
+            <div class="card map-section shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-4">
+                    <h3 class="detail-section-title">Where you'll stay</h3>
+                    <div id="map"></div>
+                    <div class="mt-3">
+                        <label for="file" class="form-label">Upload GeoJSON</label>
+                        <input type="file" id="file" name="file" accept="application/geo+json,application/vnd.geo+json,.geojson" class="form-control" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const map = new maplibregl.Map({
+        container: 'map',
+        style: 'https://tiles.openfreemap.org/styles/bright',
+        center: [-8.3226655, 53.7654751],
+        zoom: 8
+    });
+
+    function handleFileSelect(evt) {
+        const file = evt.target.files[0]; // Read first selected file
+
+        const reader = new FileReader();
+
+        reader.onload = function (theFile) {
+            // Parse as (geo)JSON
+            const geoJSONcontent = JSON.parse(theFile.target.result);
+
+            // Add as source to the map
+            map.addSource('uploaded-source', {
+                'type': 'geojson',
+                'data': geoJSONcontent
+            });
+
+            map.addLayer({
+                'id': 'uploaded-polygons',
+                'type': 'fill',
+                'source': 'uploaded-source',
+                'paint': {
+                    'fill-color': '#888888',
+                    'fill-outline-color': 'red',
+                    'fill-opacity': 0.4
+                },
+                // filter for (multi)polygons; for also displaying linestrings
+                // or points add more layers with different filters
+                'filter': ['==', '$type', 'Polygon']
+            });
+        };
+
+        // Read the GeoJSON as text
+        reader.readAsText(file, 'UTF-8');
+    }
+
+    document
+        .getElementById('file')
+        .addEventListener('change', handleFileSelect, false);
+
+    // Booking calculation
+    const pricePerNight = Number("<%= listing.price %>");
+    const checkInInput = document.getElementById('checkInDate');
+    const checkOutInput = document.getElementById('checkOutDate');
+    const numberOfNightsDisplay = document.getElementById('numberOfNights');
+    const subtotalDisplay = document.getElementById('subtotal');
+    const totalPriceDisplay = document.getElementById('totalPrice');
+    const bookingForm = document.getElementById('bookingForm');
+
+    function calculatePrice() {
+        if (checkInInput && checkOutInput && checkInInput.value && checkOutInput.value) {
+            const checkIn = new Date(checkInInput.value);
+            const checkOut = new Date(checkOutInput.value);
+            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+            
+            if (nights > 0) {
+                const total = nights * pricePerNight;
+                numberOfNightsDisplay.textContent = nights;
+                subtotalDisplay.textContent = '₹' + total.toLocaleString('en-IN');
+                totalPriceDisplay.textContent = '₹' + total.toLocaleString('en-IN');
+            }
+        }
+    }
+
+    // Set minimum check-in date to today
+    if (checkInInput) {
+        const today = new Date().toISOString().split('T')[0];
+        checkInInput.min = today;
+        
+        checkInInput.addEventListener('change', function() {
+            if (checkOutInput && checkOutInput.value && checkOutInput.value <= this.value) {
+                checkOutInput.value = '';
+                totalPriceDisplay.textContent = '₹0';
+                numberOfNightsDisplay.textContent = '0';
+            }
+            if (checkOutInput) {
+                checkOutInput.min = this.value;
+            }
+            calculatePrice();
+        });
+    }
+
+    if (checkOutInput) {
+        checkOutInput.addEventListener('change', function() {
+            if (checkInInput && this.value > checkInInput.value) {
+                calculatePrice();
+            }
+        });
+    }
+
+    // Form validation
+    if (bookingForm) {
+        bookingForm.addEventListener('submit', function(e) {
+            if (!checkInInput || !checkOutInput || !checkInInput.value || !checkOutInput.value) {
+                e.preventDefault();
+                alert('Please select both check-in and check-out dates!');
+            }
+        });
+    }
+
+    const bookedDates = JSON.parse(
+        '<%- JSON.stringify(bookedDates) %>'
+    );
+
+
+    const disabledDates = [];
+
+    bookedDates.forEach(booking => {
+        let current = new Date(booking.checkInDate);
+        const checkout = new Date(booking.checkOutDate);
+
+        while (current < checkout) {
+            disabledDates.push(
+                current.toISOString().split("T")[0]
+            );
+
+            current.setDate(
+                current.getDate() + 1
+            );
+        }
+    });
+
+
+    flatpickr("#checkInDate", {
+        minDate: "today",
+        disable: disabledDates,
+        dateFormat: "Y-m-d"
+    });
+
+    flatpickr("#checkOutDate", {
+        minDate: "today",
+        disable: disabledDates,
+        dateFormat: "Y-m-d"
+    });
+</script>
