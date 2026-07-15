@@ -1,9 +1,7 @@
 // dotenv file is only used in development environment not in production
-if(process.env.NODE_ENV !== 'production'){
-    require('dotenv').config();
+if(process.env.NODE_ENV !== "production"){
+    require("dotenv").config();
 }
-
-require('dotenv').config();
 
 const express = require('express');
 const app = express();
@@ -33,7 +31,7 @@ app.use(methodOverride('_method'));
 app.engine('ejs', ejsMate);
 
 const sessionOptions = {
-    secret: 'thisshouldbeabettersecret',
+    secret: process.env.SECRET,
     resave: false,
     saveUninitialized: true,
     cookie: {
@@ -43,12 +41,14 @@ const sessionOptions = {
     }
 };
 
-main()
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.log(err));
+const dbUrl = process.env.ATLASDB_URL;
 
-async function main(){
-    await mongoose.connect('mongodb://localhost:27017/Expedify');
+main()
+.then(() => console.log("Connected to MongoDB"))
+.catch(err => console.log(err));
+
+async function main() {
+    await mongoose.connect(dbUrl);
 }
 
 app.use(session(sessionOptions));
@@ -123,10 +123,11 @@ app.use((err, req, res, next) => {
 });
 
 
-app.listen(3000, () => {
-    console.log('Server is running on port 3000');
-});
+const PORT = process.env.PORT || 3000;
 
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+});
 
 
 
