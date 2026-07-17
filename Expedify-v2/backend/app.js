@@ -5,6 +5,7 @@ if(process.env.NODE_ENV !== "production"){
 
 const express = require('express');
 const app = express();
+const cors = require('cors');
 const mongoose = require('mongoose');
 const path = require('path');
 const methodOverride = require('method-override');
@@ -20,7 +21,7 @@ const listingsRoutes = require('./routes/listing');
 const reviewsRoutes = require('./routes/review');
 const userRoutes = require('./routes/user');
 const bookingRoutes = require('./routes/booking');
-const paymentRoutes = require("./routes/payments");
+const paymentRoutes = require('./routes/payments');
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -29,6 +30,12 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(methodOverride('_method'));
 app.engine('ejs', ejsMate);
+app.use(
+    cors({
+        origin: "http://localhost:5173",
+        credentials: true,
+    })
+);
 
 const sessionOptions = {
     secret: process.env.SECRET,
@@ -85,6 +92,13 @@ app.use((req, res, next) => {
 
 app.get("/", (req, res) => {
     res.redirect("/listings");
+});
+
+app.get("/api/test", (req, res) => {
+    res.json({
+        success: true,
+        message: "Backend Connected Successfully",
+    });
 });
 
 // Listings routes
